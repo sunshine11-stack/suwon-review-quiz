@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수원공고 AI동행 복습 퀴즈</title>
+<style>
+  :root{
+    --bg1:#46178f;
+    --bg2:#1368ce;
+    --red:#e21b3c;
+    --blue:#1368ce;
+    --yellow:#d89e00;
+    --green:#26890c;
+    --card:#ffffff;
+    --ink:#1a1a2e;
+    --muted:#6b6b85;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Pretendard",system-ui,-apple-system,sans-serif;
+    background:radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1) 70%);
+    color:#fff;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding:24px 16px 60px;
+  }
+  body.end-active{overflow:hidden;height:100vh;}
+  body.end-active #app{
+    height:100vh;justify-content:center;padding:16px;
+  }
+  .hidden{display:none !important;}
+
+  /* ---------- HOME ---------- */
+  .home-wrap{
+    width:100%;max-width:980px;
+    text-align:center;
+  }
+  .home-title{
+    font-size:clamp(28px,4vw,44px);
+    font-weight:900;
+    margin:18px 0 6px;
+    letter-spacing:-0.5px;
+    text-shadow:0 3px 0 rgba(0,0,0,.15);
+  }
+  .home-sub{
+    font-size:16px;
+    color:#e4dcff;
+    margin-bottom:34px;
+    font-weight:500;
+  }
+  .day-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+  }
+  .day-card{
+    background:var(--card);
+    color:var(--ink);
+    border-radius:18px;
+    padding:22px 18px 20px;
+    cursor:pointer;
+    text-align:left;
+    box-shadow:0 8px 0 rgba(0,0,0,.18), 0 12px 24px rgba(0,0,0,.25);
+    transition:transform .12s ease, box-shadow .12s ease;
+    border:none;
+    position:relative;
+    overflow:hidden;
+  }
+  .day-card:hover{transform:translateY(-4px);}
+  .day-card:active{transform:translateY(2px);box-shadow:0 4px 0 rgba(0,0,0,.18);}
+  .day-badge{
+    display:inline-block;
+    font-size:12px;
+    font-weight:800;
+    color:#fff;
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:10px;
+  }
+  .day-card h3{margin:0 0 6px;font-size:20px;font-weight:800;}
+  .day-card p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.5;}
+  .day-meta{font-size:12px;color:var(--muted);font-weight:700;}
+  .day-meta b{color:var(--ink);}
+
+  .home-foot{
+    margin-top:36px;
+    font-size:13px;
+    color:#cfc3ff;
+  }
+
+  /* ---------- QUIZ ---------- */
+  .quiz-wrap{width:100%;max-width:900px;}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;flex-wrap:wrap;gap:10px;
+  }
+  .topbar .pill{
+    background:rgba(255,255,255,.15);
+    padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  }
+  .exit-btn{
+    background:rgba(0,0,0,.25);color:#fff;border:none;
+    padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .exit-btn:hover{background:rgba(0,0,0,.4);}
+
+  .timerbar-outer{
+    width:100%;height:10px;background:rgba(255,255,255,.2);
+    border-radius:999px;overflow:hidden;margin-bottom:18px;
+  }
+  .timerbar-inner{
+    height:100%;background:#ffd200;border-radius:999px;
+    transition:width 1s linear, background-color .3s;
+  }
+
+  .qcard{
+    background:var(--card);color:var(--ink);
+    border-radius:20px;padding:28px 26px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    margin-bottom:20px;
+  }
+  .qtype{
+    display:inline-block;font-size:11px;font-weight:800;
+    color:#fff;background:var(--bg2);padding:3px 10px;border-radius:999px;
+    margin-bottom:12px;letter-spacing:.5px;
+  }
+  .qtype.short{background:#8a3ffc;}
+  .qtext{font-size:clamp(18px,2.6vw,26px);font-weight:800;line-height:1.4;}
+
+  .options{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px;
+  }
+  @media(max-width:620px){.options{grid-template-columns:1fr;}}
+  .opt{
+    display:flex;align-items:center;gap:12px;
+    padding:18px 18px;border-radius:14px;border:none;
+    font-size:17px;font-weight:800;color:#fff;cursor:pointer;
+    text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.2);
+    transition:transform .08s ease;
+  }
+  .opt:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.2);}
+  .opt .shape{
+    width:26px;height:26px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:900;background:rgba(255,255,255,.25);border-radius:6px;
+  }
+  .opt.o0{background:var(--red);}
+  .opt.o1{background:var(--blue);}
+  .opt.o2{background:var(--yellow);}
+  .opt.o3{background:var(--green);}
+  .opt[disabled]{cursor:default;}
+  .opt.correct{outline:4px solid #00e676;}
+  .opt.wrong{outline:4px solid #ff1744;opacity:.55;}
+  .opt.dim{opacity:.45;}
+
+  .short-form{
+    display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;
+  }
+  .short-input{
+    flex:1 1 320px;max-width:420px;
+    padding:16px 18px;border-radius:12px;border:2px solid #ddd;
+    font-size:18px;font-weight:700;text-align:center;
+  }
+  .short-input:focus{outline:none;border-color:var(--bg2);}
+  .short-submit{
+    background:var(--bg2);color:#fff;border:none;border-radius:12px;
+    padding:16px 26px;font-size:16px;font-weight:800;cursor:pointer;
+  }
+  .short-submit:hover{background:#0d54a8;}
+  .short-submit[disabled]{opacity:.5;cursor:default;}
+
+  .feedback{
+    margin-top:18px;font-size:15px;font-weight:700;
+    padding:14px 16px;border-radius:12px;
+  }
+  .feedback.ok{background:#e4fbe8;color:#146c2e;}
+  .feedback.bad{background:#ffe9ec;color:#a3122f;}
+  .feedback .ans{display:block;margin-top:4px;font-weight:600;color:var(--muted);}
+
+  .next-btn{
+    margin-top:16px;background:var(--ink);color:#fff;border:none;
+    padding:14px 30px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;
+  }
+  .next-btn:hover{background:#000;}
+
+  .scoreboard{
+    display:flex;justify-content:center;gap:24px;margin-bottom:6px;flex-wrap:wrap;
+  }
+  .score-chip{
+    background:rgba(255,255,255,.15);padding:8px 16px;border-radius:999px;
+    font-size:13px;font-weight:700;
+  }
+  .score-chip b{font-size:15px;}
+
+  /* ---------- END ---------- */
+  .end-wrap{
+    width:100%;max-width:860px;text-align:center;
+    background:var(--card);color:var(--ink);border-radius:22px;
+    padding:clamp(16px,2.4vh,28px) clamp(18px,3vw,32px);
+    box-shadow:0 14px 34px rgba(0,0,0,.3);
+    max-height:calc(100vh - 32px);
+    display:flex;flex-direction:column;
+  }
+  .end-emoji{font-size:clamp(30px,4vh,44px);margin-bottom:2px;line-height:1;}
+  .end-title{font-size:clamp(17px,2.2vh,21px);font-weight:900;margin:0 0 2px;}
+  .end-sub{font-size:clamp(12px,1.5vh,13px);color:var(--muted);margin-bottom:clamp(8px,1.6vh,14px);}
+  .end-score{
+    font-size:clamp(26px,4vh,36px);font-weight:900;color:var(--bg1);margin-bottom:2px;line-height:1;
+  }
+  .end-score span{font-size:14px;color:var(--muted);font-weight:700;}
+  .review-list{
+    text-align:left;margin:clamp(8px,1.6vh,14px) 0;
+    border-top:1px solid #eee;padding-top:clamp(8px,1.4vh,12px);
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:8px 14px;overflow:hidden;
+  }
+  .review-item{
+    display:flex;gap:8px;padding:7px 10px;border-radius:10px;background:#f7f6fc;
+    font-size:11.5px;line-height:1.35;
+  }
+  .review-item .mark{flex:0 0 auto;font-weight:900;}
+  .review-item.ok .mark{color:#26890c;}
+  .review-item.bad .mark{color:#e21b3c;}
+  .review-item .body{min-width:0;}
+  .review-item .body b{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;color:var(--ink);font-weight:700;
+  }
+  .review-item .body span{
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;
+    overflow:hidden;color:var(--muted);
+  }
+  .end-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:auto;padding-top:clamp(8px,1.6vh,14px);}
+  .btn-primary{
+    background:var(--bg2);color:#fff;border:none;padding:12px 22px;
+    border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;
+  }
+  .btn-primary:hover{background:#0d54a8;}
+  .btn-ghost{
+    background:#f1f0f7;color:var(--ink);border:none;padding:12px 22px;
+    border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;
+  }
+  .btn-ghost:hover{background:#e5e3f2;}
+  .btn-copy{
+    background:#0aa06e;color:#fff;border:none;padding:12px 22px;
+    border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;
+    transition:background .15s;
+  }
+  .btn-copy:hover{background:#088659;}
+  .btn-copy.copied{background:#146c2e;}
+
+  kbd{
+    background:rgba(255,255,255,.2);border-radius:5px;padding:1px 6px;font-size:11px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= HOME ================= -->
+  <div id="home" class="home-wrap">
+    <div class="home-title">🎯 수원공고 AI동행 복습 퀴즈</div>
+    <div class="home-sub">각 출강일 마무리 단계에서 진행하는 카훗 스타일 복습 퀴즈입니다. 날짜(차시)를 선택하세요.</div>
+    <div class="day-grid" id="dayGrid"></div>
+    <div class="home-foot">문항 클릭 또는 키보드 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd>로 답변할 수 있어요. 단답형은 Enter로 제출!</div>
+  </div>
+
+  <!-- ================= QUIZ ================= -->
+  <div id="quiz" class="quiz-wrap hidden">
+    <div class="topbar">
+      <div class="pill" id="quizLabel">1일차</div>
+      <div class="scoreboard">
+        <div class="score-chip">문항 <b id="qIndex">1</b>/<span id="qTotal">8</span></div>
+        <div class="score-chip">점수 <b id="score">0</b></div>
+        <div class="score-chip">연속정답 🔥 <b id="streak">0</b></div>
+      </div>
+      <button class="exit-btn" id="exitBtn">← 목록으로</button>
+    </div>
+    <div class="timerbar-outer"><div class="timerbar-inner" id="timerBar"></div></div>
+
+    <div class="qcard">
+      <div class="qtype" id="qType">객관식</div>
+      <div class="qtext" id="qText">문제 내용</div>
+
+      <div class="options" id="optionsBox"></div>
+
+      <div class="short-form hidden" id="shortForm">
+        <input type="text" class="short-input" id="shortInput" placeholder="정답을 입력하세요" autocomplete="off">
+        <button class="short-submit" id="shortSubmit">제출</button>
+      </div>
+
+      <div class="feedback hidden" id="feedback"></div>
+      <button class="next-btn hidden" id="nextBtn">다음 문제 →</button>
+    </div>
+  </div>
+
+  <!-- ================= END ================= -->
+  <div id="end" class="end-wrap hidden">
+    <div class="end-emoji" id="endEmoji">🎉</div>
+    <div class="end-title" id="endTitle">수고하셨습니다!</div>
+    <div class="end-sub" id="endSub">1일차 · 3,4,5차시</div>
+    <div class="end-score"><span id="endCorrect">0</span> / <span id="endTotal">8</span> <span>정답</span></div>
+    <div class="review-list" id="reviewList"></div>
+    <div class="end-actions">
+      <button class="btn-copy" id="copyBtn">📋 결과 복사(패들렛용)</button>
+      <button class="btn-primary" id="retryBtn">다시 풀기</button>
+      <button class="btn-ghost" id="homeBtn">퀴즈 목록으로</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   수원공고 AI동행 복습 퀴즈 — 데이터
+   ========================================================= */
+const QUIZ_DAYS = [
+  {
+    id: "day1",
+    badgeColor: "#e21b3c",
+    label: "2일차",
+    title: "3,4,5차시",
+    subtitle: "분류 AI 앱 · LLM·토큰·환각 · RAG·프롬프트",
+    meta: "13:50~16:40 · 5,6,7교시",
+    questions: [
+      { type:"mc", text:"3차시에서 딥코 스튜디오로 만든 AI 모델의 종류는 무엇인가요?",
+        options:["Vision","LLM","RAG","Object Detection"], answer:0,
+        explain:"이미지를 분석해 특징을 추출하고 분류하는 Vision 모델을 사용했어요." },
+      { type:"mc", text:"이동장벽 분류 모델에서 훈련 데이터와 테스트 데이터의 비율은?",
+        options:["5:5","7:3","9:1","8:2"], answer:1,
+        explain:"데이터 비율을 7:3으로 두고 훈련/테스트로 나눴어요." },
+      { type:"mc", text:"클래스별 데이터 수가 불균형할 때, 부족한 데이터를 늘려 균형을 맞추는 방법을 무엇이라 하나요?",
+        options:["업샘플링","다운샘플링","정규화","크로스밸리데이션"], answer:0,
+        explain:"업샘플링 — 단순 복사 또는 회전·크기변경·밝기조절 등 데이터 변형으로 늘려요." },
+      { type:"mc", text:"\"단차입니다\"라는 분류 결과만으로는 이동약자가 실제로 이동하기 부족한 이유는?",
+        options:["속도가 느려서","거리·위험도·행동안내 같은 행동으로 이어지는 정보가 없어서","비용이 비싸서","글씨가 작아서"], answer:1,
+        explain:"분류 AI는 '무엇이 있는가'까지만 알려줄 뿐, 행동으로 이어지는 안내는 주지 못해요." },
+      { type:"mc", text:"LLM(거대언어모델)이 텍스트를 처리하는 최소 단위를 무엇이라 하나요?",
+        options:["토큰","벡터","레이어","파라미터"], answer:0,
+        explain:"토큰 — 각 토큰은 고유 ID로 변환되어 문맥 계산에 쓰여요." },
+      { type:"mc", text:"AI가 맥락(컨텍스트) 없이 확률적 가중치만으로 답을 채우면서 사실과 다른 정보를 만드는 현상은?",
+        options:["오버피팅","할루시네이션(환각)","언더피팅","파인튜닝"], answer:1,
+        explain:"컨텍스트가 없을 때 AI가 확률만으로 빈칸을 채우며 생기는 거짓 정보예요." },
+      { type:"mc", text:"RAG(검색증강생성)이 작동하는 3단계 순서로 올바른 것은?",
+        options:["검색 → 증강 → 생성","수집 → 분석 → 예측","입력 → 처리 → 출력","학습 → 검증 → 배포"], answer:0,
+        explain:"RAG는 검색(Retrieval)·증강(Augmentation)·생성(Generation) 3단계로 작동해요." },
+      { type:"mc", text:"이동약자 안내 앱에서 '정확성과 일관성'을 위해 추천된 Temperature, Top-p 값은?",
+        options:["Temperature 0.5, Top-p 0.5","Temperature 1.0, Top-p 0.9","Temperature 0.1, Top-p 0.1","Temperature 0.9, Top-p 0.3"], answer:0,
+        explain:"Temperature 0.5, Top-p 0.5 — 단순하지 않으면서도 안정적인 안내가 가능해요." },
+      { type:"mc", text:"한두 개의 예시를 보여줘서 AI가 원하는 스타일을 따라 하게 만드는 프롬프트 기법은?",
+        options:["Zero-shot","Few-shot","CoT(생각과정 묻기)","역할부여"], answer:1,
+        explain:"Few-shot(예시 보여주기)은 원하는 스타일의 예시를 미리 보여주는 기법이에요." },
+    ]
+  },
+  {
+    id: "day2",
+    badgeColor: "#1368ce",
+    label: "3일차",
+    title: "6,7,8차시",
+    subtitle: "피지컬 컴퓨팅(딥코보드) · AI 페르소나 인터뷰 · 바이브 코딩",
+    meta: "13:50~16:40 · 5,6,7교시",
+    questions: [
+      { type:"mc", text:"시스템을 입력, 처리, 출력으로 구조화해서 문제를 진단하는 사고 방법을 무엇이라 하나요?",
+        options:["I-P-O","P-D-C-A","S-W-O-T","O-S-I"], answer:0,
+        explain:"I-P-O — 입력(Input)-처리(Process)-출력(Output)으로 시스템을 구조화해요." },
+      { type:"mc", text:"딥코보드는 어떤 마이크로컨트롤러를 기반으로 만들어졌나요?",
+        options:["아두이노","ESP32","라즈베리파이","STM32"], answer:1,
+        explain:"딥코보드는 ESP32 기반의 일체형 확장 보드예요." },
+      { type:"mc", text:"위험도가 '위험'일 때 네오픽셀은 어떤 색으로 켜지나요?",
+        options:["초록색","노란색","빨간색","파란색"], answer:2,
+        explain:"위험=빨간색, 경고/주의=노란색, 안전=초록색이에요." },
+      { type:"mc", text:"AI 페르소나 인터뷰 질문은 상황인지 - (      ) - 동작수행 3단계로 구조화됩니다. 빈칸은?",
+        options:["상황판단","환경분석","위험평가","행동계획"], answer:0,
+        explain:"상황판단 — 상황인지→상황판단→동작수행 순서로 질문을 설계해요." },
+      { type:"mc", text:"바이브 코딩이란 무엇인가요?",
+        options:["문법을 외워서 직접 코드를 작성하는 방식","자연어로 설명하면 AI가 코드를 생성해주는 방식","그림으로 코드를 그리는 방식","음성으로 녹음만 하는 방식"], answer:1,
+        explain:"바이브 코딩은 '이런 걸 만들어줘'라고 자연어로 설명하면 AI가 코드를 만들어주는 개발 방식이에요." },
+      { type:"mc", text:"3D 웹 시뮬레이터의 5대 구성요소가 아닌 것은?",
+        options:["씬(Scene)","카메라","데이터베이스","컨트롤"], answer:2,
+        explain:"3D 시뮬레이터의 5대 요소는 씬·카메라·라이트·오브젝트·컨트롤이에요." },
+      { type:"mc", text:"역할을 부여하고 단계적으로 생각하게 만드는 프롬프트 기법의 영문 약자는?",
+        options:["CoT (Chain of Thought)","RAG (검색증강생성)","LLM (거대언어모델)","API (응용프로그램 인터페이스)"], answer:0,
+        explain:"CoT(Chain of Thought) — '단계별로 생각해줘'라고 요청하는 기법이에요." },
+      { type:"mc", text:"딥코보드에서 피에조 부저는 어느 핀 소켓에 연결하나요?",
+        options:["D1","D4","D11","A1"], answer:2,
+        explain:"부저는 D11, 네오픽셀은 D1, DC모터는 D4 소켓을 사용해요." },
+    ]
+  },
+  {
+    id: "day3",
+    badgeColor: "#d89e00",
+    label: "4일차",
+    title: "9,10차시",
+    subtitle: "3D 시뮬레이터 구현 · 장애물 배치와 충돌 처리",
+    meta: "13:50~15:40 · 5,6교시",
+    questions: [
+      { type:"mc", text:"9차시에서 3D 시뮬레이터를 구현할 때 사용한 자바스크립트 3D 라이브러리는 무엇인가요?",
+        options:["Three.js","React.js","D3.js","p5.js"], answer:0,
+        explain:"Three.js — 웹 브라우저에서 3D 환경을 구현하는 라이브러리예요." },
+      { type:"mc", text:"기본 3D 시뮬레이터 환경에서 1인칭 이동에 쓰이는 조작 키는?",
+        options:["방향키","WASD","마우스만","스페이스바"], answer:1,
+        explain:"화면 클릭 후 W, A, S, D 키로 앞뒤좌우 이동을 해요." },
+      { type:"mc", text:"장애물과 캐릭터의 충돌 여부를 상자 형태로 씌워 빠르게 검사하는 방식은?",
+        options:["Ray casting","AABB 충돌 판정","Pixel collision","Mesh collision"], answer:1,
+        explain:"AABB(축 정렬 경계 상자) 충돌 판정으로 겹침 여부를 빠르게 검사해요." },
+      { type:"mc", text:"3D 환경 설계 4요소는 장소, 장애물, 위험 상황, (      )입니다. 빈칸은?",
+        options:["목적지","날씨","시간대","혼잡도"], answer:0,
+        explain:"목적지 — 출발점에서 목적지까지의 여정을 정하는 게 4번째 요소예요." },
+      { type:"mc", text:"위험도 '상(하이)' 등급에서는 어떻게 처리하나요?",
+        options:["속도만 절반으로 감소","통과 불가로 충돌 처리","경고 텍스트만 표시","아무 처리도 하지 않음"], answer:1,
+        explain:"'상' 등급은 이동이 완전히 중단되도록 통과 불가 처리를 해요." },
+      { type:"mc", text:"obstacles 배열에 장애물을 추가할 때 함께 지정하지 않는 정보는?",
+        options:["크기와 색깔","위치","바닥 부착 여부","제작자 이름"], answer:3,
+        explain:"크기, 색깔, 위치, 바닥 부착 여부를 지정해서 배열에 추가해요." },
+      { type:"mc", text:"단차 앞 1미터 이내로 접근하면 자동으로 실행되도록 만든 것을 무엇이라 하나요? (프로그램 개념)",
+        options:["이벤트 트리거","충돌 판정","경로 탐색","프레임 렌더링"], answer:0,
+        explain:"이벤트 트리거 — 특정 조건이 발생하면 자동으로 실행되는 이벤트예요." },
+    ]
+  },
+  {
+    id: "day4",
+    badgeColor: "#26890c",
+    label: "5일차",
+    title: "11,12차시",
+    subtitle: "이동약자 체험 효과 적용 · 동료 체험과 성찰",
+    meta: "13:50~15:40 · 5,6교시",
+    questions: [
+      { type:"mc", text:"이동 속도를 절반으로 줄이는 체험 효과는 어떤 이동약자를 표현하기에 적합한가요?",
+        options:["시각장애인","고령자·보행 보조기 사용자","청각장애인","일반인"], answer:1,
+        explain:"체력·관절이 약화된 고령자나 보행 보조기 사용자를 표현하기에 적합해요." },
+      { type:"mc", text:"목적지 도착 시 소요시간, 충돌 횟수, 우회 횟수 등을 보여주는 화면을 무엇이라 하나요?",
+        options:["미션 완료 화면(결과 화면)","상태 패널(HUD)","시작 화면","설정 화면"], answer:0,
+        explain:"미션 완료 화면(결과 화면) — 체험을 숫자로 실감하게 해줘요." },
+      { type:"mc", text:"12차시 활동의 올바른 순서는?",
+        options:["성찰 → 체험 → 평가 → 토론","체험 → 평가 → 토론 → 성찰 → 사회변화제안","평가 → 체험 → 성찰 → 토론","토론 → 체험 → 평가 → 성찰"], answer:1,
+        explain:"공감체험 → 동료평가 → 공감토론 → 성찰보고서 → 사회변화제안 순서로 진행돼요." },
+      { type:"mc", text:"동료 평가서를 작성할 때 점수보다 더 중요하게 강조된 것은 무엇인가요?",
+        options:["평가 이유","점수 등급","작성 시간","팀 이름"], answer:0,
+        explain:"평가 이유 — 점수보다 '왜 그렇게 평가했는지' 이유를 쓰는 게 진짜 공감이 일어나는 지점이에요." },
+      { type:"mc", text:"화면 주변부를 어둡게 하는 시야 효과는 무엇을 표현하나요?",
+        options:["시야가 좁아지는 상황(시각장애인·고령자)","이동 속도 증가","색맹","청각 상실"], answer:0,
+        explain:"화면 주변부를 어둡게 하면 시야가 좁아지는 걸 표현할 수 있어요." },
+      { type:"mc", text:"12차시 성찰 활동에서 이동약자를 '불쌍한 사람'이 아니라 무엇으로 바라봐야 한다고 했나요?",
+        options:["시스템의 피해자","특별한 관리 대상","단순한 소수자","일시적 불편을 겪는 사람"], answer:0,
+        explain:"시스템의 피해자 — 도시와 사회 시스템이 비이동약자 중심으로 설계된 구조적 문제로 바라봐야 해요." },
+    ]
+  },
+];
+
+/* =========================================================
+   상태 & 로직
+   ========================================================= */
+const TIME_LIMIT = 20; // seconds per question
+
+let state = {
+  dayIndex: 0,
+  qIndex: 0,
+  score: 0,
+  streak: 0,
+  answers: [], // {correct:bool, userAnswer:string}
+  timer: null,
+  timeLeft: TIME_LIMIT,
+  locked: false,
+};
+
+const $ = (id) => document.getElementById(id);
+
+function renderHome(){
+  const grid = $("dayGrid");
+  grid.innerHTML = "";
+  QUIZ_DAYS.forEach((day, i) => {
+    const card = document.createElement("button");
+    card.className = "day-card";
+    card.innerHTML = `
+      <span class="day-badge" style="background:${day.badgeColor}">${day.label}</span>
+      <h3>${day.title}</h3>
+      <p>${day.subtitle}</p>
+      <div class="day-meta">${day.meta} · <b>${day.questions.length}문제</b></div>
+    `;
+    card.addEventListener("click", () => startDay(i));
+    grid.appendChild(card);
+  });
+}
+
+function startDay(dayIndex){
+  state = { dayIndex, qIndex:0, score:0, streak:0, answers:[], timer:null, timeLeft:TIME_LIMIT, locked:false };
+  document.body.classList.remove("end-active");
+  $("home").classList.add("hidden");
+  $("end").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  const day = QUIZ_DAYS[dayIndex];
+  $("quizLabel").textContent = `${day.label} · ${day.title}`;
+  $("qTotal").textContent = day.questions.length;
+  renderQuestion();
+}
+
+function currentDay(){ return QUIZ_DAYS[state.dayIndex]; }
+function currentQ(){ return currentDay().questions[state.qIndex]; }
+
+function renderQuestion(){
+  clearInterval(state.timer);
+  state.timeLeft = TIME_LIMIT;
+  state.locked = false;
+
+  const q = currentQ();
+  $("qIndex").textContent = state.qIndex + 1;
+  $("score").textContent = state.score;
+  $("streak").textContent = state.streak;
+  $("qType").textContent = q.type === "mc" ? "객관식" : "단답형";
+  $("qType").className = "qtype" + (q.type === "short" ? " short" : "");
+  $("qText").textContent = q.text;
+
+  $("feedback").classList.add("hidden");
+  $("nextBtn").classList.add("hidden");
+
+  const optionsBox = $("optionsBox");
+  const shortForm = $("shortForm");
+  optionsBox.innerHTML = "";
+
+  if (q.type === "mc") {
+    shortForm.classList.add("hidden");
+    optionsBox.classList.remove("hidden");
+    const shapes = ["▲","◆","●","■"];
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = `opt o${idx}`;
+      btn.innerHTML = `<span class="shape">${shapes[idx]}</span><span>${opt}</span>`;
+      btn.addEventListener("click", () => answerMC(idx));
+      optionsBox.appendChild(btn);
+    });
+  } else {
+    optionsBox.classList.add("hidden");
+    shortForm.classList.remove("hidden");
+    const input = $("shortInput");
+    input.value = "";
+    input.disabled = false;
+    $("shortSubmit").disabled = false;
+    setTimeout(() => input.focus(), 50);
+  }
+
+  const bar = $("timerBar");
+  bar.style.transition = "none";
+  bar.style.width = "100%";
+  bar.style.background = "#ffd200";
+  requestAnimationFrame(() => {
+    bar.style.transition = `width ${TIME_LIMIT}s linear`;
+    bar.style.width = "0%";
+  });
+
+  state.timer = setInterval(() => {
+    state.timeLeft -= 1;
+    if (state.timeLeft <= 5) bar.style.background = "#e21b3c";
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      if (!state.locked) timeUp();
+    }
+  }, 1000);
+}
+
+function timeUp(){
+  state.locked = true;
+  const q = currentQ();
+  if (q.type === "mc") {
+    lockOptions(-1);
+  } else {
+    $("shortInput").disabled = true;
+    $("shortSubmit").disabled = true;
+  }
+  recordAnswer(false, "(시간 초과)");
+  showFeedback(false, q);
+}
+
+function answerMC(idx){
+  if (state.locked) return;
+  state.locked = true;
+  clearInterval(state.timer);
+  const q = currentQ();
+  const correct = idx === q.answer;
+  lockOptions(idx);
+  recordAnswer(correct, q.options[idx]);
+  showFeedback(correct, q);
+}
+
+function lockOptions(chosenIdx){
+  const q = currentQ();
+  const btns = document.querySelectorAll("#optionsBox .opt");
+  btns.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.answer) btn.classList.add("correct");
+    else if (idx === chosenIdx) btn.classList.add("wrong");
+    else btn.classList.add("dim");
+  });
+}
+
+function normalize(str){
+  return str.toString().trim().toLowerCase().replace(/\s+/g,"");
+}
+
+function submitShort(){
+  if (state.locked) return;
+  const q = currentQ();
+  const val = $("shortInput").value.trim();
+  if (!val) return;
+  state.locked = true;
+  clearInterval(state.timer);
+  $("shortInput").disabled = true;
+  $("shortSubmit").disabled = true;
+  const norm = normalize(val);
+  const correct = q.answers.some(a => normalize(a) === norm);
+  recordAnswer(correct, val);
+  showFeedback(correct, q);
+}
+
+function recordAnswer(correct, userAnswer){
+  if (correct) { state.score += 100 + state.streak*10; state.streak += 1; }
+  else { state.streak = 0; }
+  state.answers.push({ correct, userAnswer, q: currentQ() });
+  $("score").textContent = state.score;
+  $("streak").textContent = state.streak;
+}
+
+function showFeedback(correct, q){
+  const fb = $("feedback");
+  fb.classList.remove("hidden");
+  fb.className = "feedback " + (correct ? "ok" : "bad");
+  fb.innerHTML = (correct ? "✅ 정답이에요!" : "❌ 아쉬워요.") +
+    `<span class="ans">${q.explain || ""}</span>`;
+  $("nextBtn").classList.remove("hidden");
+}
+
+$("shortSubmit").addEventListener("click", submitShort);
+$("shortInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submitShort(); });
+
+document.addEventListener("keydown", (e) => {
+  if ($("quiz").classList.contains("hidden")) return;
+  if (state.locked) return;
+  const q = currentQ();
+  if (q.type === "mc" && ["1","2","3","4"].includes(e.key)) {
+    answerMC(parseInt(e.key,10)-1);
+  }
+});
+
+$("nextBtn").addEventListener("click", () => {
+  const day = currentDay();
+  if (state.qIndex < day.questions.length - 1) {
+    state.qIndex += 1;
+    renderQuestion();
+  } else {
+    showEnd();
+  }
+});
+
+$("exitBtn").addEventListener("click", () => {
+  clearInterval(state.timer);
+  $("quiz").classList.add("hidden");
+  $("end").classList.add("hidden");
+  $("home").classList.remove("hidden");
+});
+
+function showEnd(){
+  clearInterval(state.timer);
+  $("quiz").classList.add("hidden");
+  $("end").classList.remove("hidden");
+  document.body.classList.add("end-active");
+  const day = currentDay();
+  const correctCount = state.answers.filter(a => a.correct).length;
+  const total = day.questions.length;
+  const ratio = correctCount/total;
+  $("endEmoji").textContent = ratio === 1 ? "🏆" : ratio >= 0.7 ? "🎉" : ratio >= 0.4 ? "👍" : "💪";
+  $("endTitle").textContent = ratio === 1 ? "완벽해요!" : ratio >= 0.7 ? "아주 잘했어요!" : ratio >= 0.4 ? "잘 했어요!" : "다시 복습해볼까요?";
+  $("endSub").textContent = `${day.label} · ${day.title} — 최종 점수 ${state.score}점`;
+  $("endCorrect").textContent = correctCount;
+  $("endTotal").textContent = total;
+
+  const list = $("reviewList");
+  list.innerHTML = "";
+  state.answers.forEach((a, i) => {
+    const item = document.createElement("div");
+    item.className = "review-item " + (a.correct ? "ok" : "bad");
+    const correctText = a.q.type === "mc" ? a.q.options[a.q.answer] : a.q.answers[0];
+    item.innerHTML = `
+      <div class="mark">${a.correct ? "✔" : "✘"}</div>
+      <div class="body">
+        <b>Q${i+1}. ${a.q.text}</b>
+        <span>내 답: ${a.userAnswer || "-"} ${a.correct ? "" : "· 정답: " + correctText}</span>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+$("retryBtn").addEventListener("click", () => startDay(state.dayIndex));
+$("homeBtn").addEventListener("click", () => {
+  document.body.classList.remove("end-active");
+  $("end").classList.add("hidden");
+  $("home").classList.remove("hidden");
+});
+
+function buildCopyText(){
+  const day = currentDay();
+  const correctCount = state.answers.filter(a => a.correct).length;
+  const total = day.questions.length;
+  let text = `🎯 수원공고 AI동행 복습 퀴즈\n${day.label} · ${day.title}\n점수 ${state.score}점 · 정답 ${correctCount}/${total}\n\n`;
+  state.answers.forEach((a, i) => {
+    const correctText = a.q.type === "mc" ? a.q.options[a.q.answer] : a.q.answers[0];
+    text += `${i+1}. ${a.correct ? "✅" : "❌"} ${a.q.text}\n   내 답: ${a.userAnswer || "-"}`;
+    if (!a.correct) text += ` → 정답: ${correctText}`;
+    text += `\n\n`;
+  });
+  return text.trim();
+}
+
+function copyFeedback(ok){
+  const btn = $("copyBtn");
+  const original = "📋 결과 복사(패들렛용)";
+  btn.textContent = ok ? "✅ 복사 완료! 패들렛에 붙여넣기 하세요" : "복사 실패, 다시 시도해주세요";
+  btn.classList.toggle("copied", ok);
+  clearTimeout(copyFeedback._t);
+  copyFeedback._t = setTimeout(() => {
+    btn.textContent = original;
+    btn.classList.remove("copied");
+  }, 2200);
+}
+
+async function copyResults(){
+  const text = buildCopyText();
+  try{
+    await navigator.clipboard.writeText(text);
+    copyFeedback(true);
+  } catch(err){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      copyFeedback(true);
+    } catch(err2){
+      copyFeedback(false);
+    }
+  }
+}
+
+$("copyBtn").addEventListener("click", copyResults);
+
+renderHome();
+</script>
+</body>
+</html>
